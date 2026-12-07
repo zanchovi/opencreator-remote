@@ -1,0 +1,30 @@
+# OpenCreator Remote. Off until you set hub_url and enabled: true below (or run: oc-remote pair https://<your hub>);
+# the printer then shows a pairing code to enter in your hub.
+[remote]
+# Turns the agent on. A fresh install writes enabled: false. With enabled: true and a hub_url
+# but no credentials, the printer shows a pairing code (section 1.3).
+enabled: false
+# Your hub, e.g. https://hub.example.com. Set it here (Mainsail/Fluidd editor) or with `oc-remote pair <url>`.
+hub_url:
+# Overrides the mqtt_url the hub returns (optional).
+mqtt_url:
+# CA bundle for https and mqtts. Empty = /opt/etc/ssl/certs/ca-certificates.crt if present,
+# else the bundle shipped with the plugin.
+ca_file:
+allow_gcode: false
+allow_remote_print: true
+allow_remote_download: true
+# Also allows plain mqtt:// and ws:// to the broker, not just http://.
+allow_insecure_http: false
+# Extra hosts the agent may download from even if they resolve to private addresses (comma list).
+download_allow_hosts:
+max_download_mb: 512
+max_remote_storage_mb: 2048
+max_extruder_temp: 300
+max_bed_temp: 120
+max_chamber_temp: 70
+remote_heat_timeout_min: 30
+# Klipper object that reports the door state; empty = no door check.
+door_sensor:
+# Extra gcode commands to reject in downloaded files (comma list).
+blocked_gcode:

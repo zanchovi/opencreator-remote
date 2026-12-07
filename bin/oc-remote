@@ -1,0 +1,13 @@
+#!/bin/sh
+# OpenCreator Remote CLI: oc-remote pair [HUB_URL] | unpair | status
+# $0 may be a symlink (/opt/bin/oc-remote); _python.sh resolves it.
+SELF=$0
+while [ -L "$SELF" ]; do
+    LINK=$(readlink "$SELF")
+    case $LINK in
+        /*) SELF=$LINK ;;
+        *)  SELF=$(dirname "$SELF")/$LINK ;;
+    esac
+done
+. "$(dirname "$SELF")/_python.sh"
+exec "$PY" -m ocremote.cli "$@"

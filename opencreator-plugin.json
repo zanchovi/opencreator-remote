@@ -1,0 +1,15 @@
+{
+  "id": "remote",
+  "name": "OpenCreator Remote",
+  "version": "0.1.1",
+  "description": "Optional remote monitoring and control through your own self-hosted OpenCreator Remote hub (MQTT). Does nothing until you pair it.",
+  "startup": [
+    {"name": "agent", "exec": "bin/run-agent.sh", "type": "service", "delay": 15}
+  ],
+  "scripts": {
+    "install": "scripts/install.sh",
+    "update": "scripts/install.sh",
+    "uninstall": "scripts/uninstall.sh"
+  },
+  "requires": {"modes": ["soc", "sbc"]}
+}
