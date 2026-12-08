@@ -26,7 +26,7 @@ if [ -z "$OC_MOONRAKER_URL" ] && [ -s "$PLUGINS_DIR/.moonraker-url" ]; then
 fi
 : "${OC_MOONRAKER_URL:=http://127.0.0.1:7125}"
 export OC_PLUGIN_DATA OC_CONFIG_DIR OC_MOONRAKER_URL
-export PATH=$PATH:/opt/bin
+export PATH="$PATH:/opt/bin"
 PY=
 for py in /usr/data/python-hf/bin/python3 /usr/data/opencreator/klipper/klippy-env/bin/python python3; do
     if command -v "$py" >/dev/null 2>&1; then

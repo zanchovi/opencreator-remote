@@ -9,5 +9,6 @@ while [ -L "$SELF" ]; do
         *)  SELF=$(dirname "$SELF")/$LINK ;;
     esac
 done
+# shellcheck source=bin/_python.sh
 . "$(dirname "$SELF")/_python.sh"
 exec "$PY" -m ocremote.cli "$@"

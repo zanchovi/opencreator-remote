@@ -67,7 +67,8 @@ jobs:
           done
       - name: shellcheck
         run: |
-          shellcheck -s sh $(find . -name '*.sh' -not -path './.git/*' -not -path './ocremote/vendor/*') bin/oc-remote
+          # -x follows the sourced helper; the scripts name it with "# shellcheck source=" hints.
+          shellcheck -s sh -x $(find . -name '*.sh' -not -path './.git/*' -not -path './ocremote/vendor/*') bin/oc-remote
 
   vendor:
     runs-on: ubuntu-24.04
