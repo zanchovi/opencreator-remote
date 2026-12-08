@@ -1,6 +1,6 @@
 # OpenCreator Remote (printer plugin)
 
-An optional plugin that lets you watch and control your OpenCreator (Klipper) printer from anywhere, in the style of Bambu Handy. It talks to **your own** self-hosted [OpenCreator Remote hub](<hub repo url>), never to a service run by someone else.
+An optional plugin that lets you watch and control your OpenCreator (Klipper) printer from anywhere, in the style of Bambu Handy. It talks to **your own** self-hosted [OpenCreator Remote hub](https://github.com/zanchovi/opencreator-remote-hub), never to a service run by someone else.
 
 **The plugin does nothing until you pair it.** A fresh install writes `enabled: false` and opens no connection.
 
@@ -21,8 +21,10 @@ An optional plugin that lets you watch and control your OpenCreator (Klipper) pr
 You need a running hub first: see the hub's `docs/SELF-HOSTING.md`. Then, on the printer:
 
 ```sh
-oc-plugin install <plugin repo url>
+oc-plugin install https://github.com/zanchovi/opencreator-remote.git
 ```
+
+Installing from GitHub needs `git` on the printer (`opkg install git`). Without it, copy a release's files to the printer and run `oc-plugin install /path/to/opencreator-remote`. A folder install can't use `oc-plugin update`; to update it, stop the agent (`oc-plugin stop remote`), replace the files in `/usr/data/opencreator/plugins/remote` and start it again. Don't `oc-plugin remove` it to update: removing it unpairs the printer.
 
 The install hook writes `remote.conf` into the Klipper config directory (`/usr/data/opencreator/klipper/config` unless `OC_CONFIG_DIR` says otherwise) with `enabled: false`, and never overwrites an existing file. It also links the CLI to `/opt/bin/oc-remote` when that directory exists. The agent starts with the printer but stays idle and opens no connection until you pair it. Update with the usual `oc-plugin` update flow; your `remote.conf` and credentials are kept.
 
@@ -149,10 +151,8 @@ oc-plugin logs remote agent
 
 The agent does not need the reference hub. It needs a server that implements the **[agent]** HTTP endpoints, which are `POST /api/v1/devices/claims`, `POST /api/v1/devices/claims/<id>/poll`, `POST /api/v1/devices/token` and `DELETE /api/v1/devices/self`, plus an MQTT broker that accepts the token as the MQTT password (a JWT) and takes its topic ACL from the token's claims. Set `hub_url` (and optionally `mqtt_url`) in `remote.conf`. The contract is in the hub repository's `docs/PROTOCOL.md`: pairing (section 1.3), tokens (1.2 and 1.4), topics and messages (2 to 5), agent configuration (7) and broker behaviour (8).
 
-## License
-
-The plugin bundles paho-mqtt and certifi; their licenses are in `ocremote/vendor/licenses/`.
+Security: see [SECURITY.md](SECURITY.md) for supported versions and how to report a vulnerability.
 
 ## License
 
-GNU General Public License v3.0 (GPL-3.0). See [LICENSE](LICENSE). Vendored third-party code keeps its own licence (see `ocremote/vendor/licenses/`).
+GNU General Public License v3.0 (GPL-3.0). See [LICENSE](LICENSE). The plugin bundles paho-mqtt (EPL-2.0 / EDL-1.0) and certifi's CA bundle (MPL-2.0); they keep their own licences, in `ocremote/vendor/licenses/`.

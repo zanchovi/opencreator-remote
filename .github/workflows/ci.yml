@@ -1,0 +1,90 @@
+# Unit tests (Python 3.8 through 3.13), shell checks and vendor sanity checks.
+# Actions are pinned to full commit SHAs; the comment names the release.
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      # One leg also validates the manifest with the real plugin manager.
+      - name: Check out upstream plugin manager
+        if: matrix.python == '3.13'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FlashForge-C5-Modding-Group/opencreator-fs
+          path: opencreator-fs
+          sparse-checkout: fs/usr/data/opencreator/plugin-manager
+          persist-credentials: false
+      - name: Manifest test against the plugin manager (must not skip)
+        if: matrix.python == '3.13'
+        env:
+          OC_PLUGIN_MANAGER: ${{ github.workspace }}/opencreator-fs/fs/usr/data/opencreator/plugin-manager
+        run: |
+          test -d "$OC_PLUGIN_MANAGER"
+          python -m unittest -v tests.test_packaging.PackagingTest.test_manifest_with_plugin_manager 2>&1 | tee manifest.log
+          grep -E 'test_manifest_with_plugin_manager.* \.\.\. ok$' manifest.log \
+            || { echo "::error::manifest test did not run (skipped or missing)"; exit 1; }
+
+  shell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: sh -n
+        run: |
+          set -e
+          for f in $(find . -name '*.sh' -not -path './.git/*' -not -path './ocremote/vendor/*') bin/oc-remote; do
+            echo "sh -n $f"
+            sh -n "$f"
+          done
+      - name: shellcheck
+        run: |
+          shellcheck -s sh $(find . -name '*.sh' -not -path './.git/*' -not -path './ocremote/vendor/*') bin/oc-remote
+
+  vendor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Vendored paho-mqtt is 2.1.0
+        run: grep -Fx '__version__ = "2.1.0"' ocremote/vendor/paho/mqtt/__init__.py
+      - name: certifi bundle present and fresh (warning only)
+        run: |
+          f=ocremote/vendor/certifi/cacert.pem
+          test -f "$f"
+          ts=$(git log -1 --format=%ct -- "$f")
+          age=$(( ( $(date +%s) - ts ) / 86400 ))
+          echo "$f last changed $age days ago"
+          if [ "$age" -gt 400 ]; then
+            echo "::warning::$f is $age days old (over 400); refresh the vendored CA bundle"
+          fi
